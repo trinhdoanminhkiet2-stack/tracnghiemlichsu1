@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Địa lý - Xáo trộn ngẫu nhiên</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .quiz-info {
+            display: flex;
+            justify-content: space-between;
+            background: linear-gradient(to right, #4a148c, #7b1fa2);
+            color: white;
+            padding: 15px 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .info-item {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+        }
+
+        .info-value {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        #score { color: #4caf50; }
+        #current-question { color: #2196f3; }
+        #answered-count { color: #ff9800; }
+
+        .question-container {
+            padding: 35px;
+            min-height: 450px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+
+        .question-box {
+            margin-bottom: 25px;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            border-left: 6px solid #2196f3;
+        }
+
+        .question-header {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        .question-number {
+            background: linear-gradient(135deg, #2196f3, #1976d2);
+            color: white;
+            min-width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 8px rgba(33, 150, 243, 0.3);
+        }
+
+        .question-text {
+            font-size: 19px;
+            font-weight: 600;
+            color: #2c3e50;
+            line-height: 1.6;
+            flex: 1;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .option {
+            padding: 18px 20px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .option:hover {
+            background: #f0f7ff;
+            border-color: #2196f3;
+        }
+
+        .option.selected {
+            background: linear-gradient(135deg, #e8f4fc, #d4edff);
+            border-color: #2196f3;
+        }
+
+        .option.correct {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            border-color: #28a745;
+        }
+
+        .option.incorrect {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            border-color: #dc3545;
+            animation: shake 0.5s ease;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            gap: 15px;
+        }
+
+        .option-letter {
+            background: linear-gradient(135deg, #f0f0f0, #e0e0e0);
+            color: #333;
+            min-width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .option.correct .option-letter {
+            background: linear-gradient(135deg, #28a745, #218838);
+            color: white;
+        }
+
+        .option.incorrect .option-letter {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+        }
+
+        .option-text {
+            font-size: 17px;
+            color: #333;
+            flex-grow: 1;
+            line-height: 1.5;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            padding: 25px 35px;
+            background: white;
+            border-top: 1px solid #eaeaea;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 14px 35px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 180px;
+        }
+
+        #prev-btn {
+            background: linear-gradient(135deg, #6c757d, #5a6268);
+            color: white;
+        }
+
+        #prev-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(108, 117, 125, 0.3);
+        }
+
+        #next-btn {
+            background: linear-gradient(135deg, #2196f3, #1976d2);
+            color: white;
+        }
+
+        #next-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(33, 150, 243, 0.4);
+        }
+
+        #submit-btn {
+            background: linear-gradient(135deg, #4caf50, #388e3c);
+            color: white;
+        }
+
+        #submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .results-summary {
+            display: none;
+            padding: 40px;
+            text-align: center;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 500px;
+        }
+
+        .trophy {
+            font-size: 80px;
+            margin-bottom: 20px;
+            color: #ffc107;
+        }
+
+        .score-display {
+            font-size: 72px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #2196f3, #9c27b0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0;
+        }
+
+        .score-text {
+            font-size: 22px;
+            margin-bottom: 30px;
+            color: #555;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        #restart-btn {
+            background: linear-gradient(135deg, #ff5722, #e64a19);
+            color: white;
+            padding: 16px 45px;
+            font-size: 18px;
+            margin-top: 20px;
+        }
+
+        #restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(255, 87, 34, 0.4);
+        }
+
+        /* Animations */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 15px;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .question-text {
+                font-size: 17px;
+            }
+            
+            .option-text {
+                font-size: 15px;
+            }
+            
+            .btn {
+                padding: 12px 20px;
+                font-size: 14px;
+                min-width: 140px;
+            }
+            
+            .quiz-info {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>BÀI TRẮC NGHIỆM ĐỊA LÝ & KINH TẾ</h1>
+            <div class="subtitle">53 câu hỏi - Xáo trộn ngẫu nhiên</div>
+        </div>
+        
+        <div class="quiz-info">
+            <div class="info-item">
+                Câu: <span class="info-value" id="current-question">1</span>/<span id="total-questions">53</span>
+            </div>
+            <div class="info-item">
+                Điểm: <span class="info-value" id="score">0</span>
+            </div>
+            <div class="info-item">
+                Đã trả lời: <span class="info-value" id="answered-count">0</span>
+            </div>
+        </div>
+        
+        <div class="question-container">
+            <div id="question-box" class="question-box">
+                <!-- Câu hỏi sẽ được hiển thị ở đây -->
+            </div>
+            <div id="feedback" class="feedback" style="display: none;"></div>
+        </div>
+        
+        <div class="controls">
+            <button id="prev-btn" class="btn" disabled>← Câu trước</button>
+            <button id="next-btn" class="btn">Câu tiếp theo →</button>
+            <button id="submit-btn" class="btn" style="display: none;">📤 Nộp bài</button>
+        </div>
+        
+        <div id="results-summary" class="results-summary">
+            <div class="trophy">🏆</div>
+            <h2>HOÀN THÀNH BÀI TRẮC NGHIỆM!</h2>
+            <div class="score-display" id="final-score">0/53</div>
+            <div class="score-text" id="result-message"></div>
+            <button id="restart-btn" class="btn">🔄 Làm lại với thứ tự mới</button>
+        </div>
+    </div>
+
+    <script>
+        // ==============================
+        // 53 CÂU HỎI ĐẦY ĐỦ TỪ HÌNH ẢNH
+        // ==============================
+        const allQuestions = [
+            {
+                id: 1,
+                question: "Vương quốc Anh chính thức rời Liên minh châu Âu (EU) vào năm nào sau đây?",
+                options: ["2005", "2010", "2015", "2020"],
+                correctAnswer: 3,
+                explanation: "Vương quốc Anh chính thức rời EU vào năm 2020 (Brexit)."
+            },
+            {
+                id: 2,
+                question: "Phát biểu nào sau đây không đúng về đồng tiền chung châu Âu (đồng ơ-rô)?",
+                options: [
+                    "Có vị trí cao trong giao dịch quốc tế",
+                    "Đồng tiền dự trữ chính thức quốc tế",
+                    "Tác động đến tiền tệ các nước khác",
+                    "Tất cả thành viên EU đã dùng chung"
+                ],
+                correctAnswer: 3,
+                explanation: "Không phải tất cả thành viên EU đều sử dụng đồng ơ-rô."
+            },
+            {
+                id: 3,
+                question: "Những quốc gia có vai trò sáng lập Liên minh châu Âu (EU) là",
+                options: [
+                    "Italia, Pháp, Phần Lan, Đức, Thụy Điển",
+                    "Pháp, Đức, Italia, Bỉ, Hà Lan, Lúc-xăm-bua",
+                    "Đức, Pháp, Tây Ban Nha, Bồ Đào Nha",
+                    "Đức, Anh, Pháp, Thụy Sĩ, Phần Lan, Bỉ"
+                ],
+                correctAnswer: 1,
+                explanation: "6 nước sáng lập EU: Pháp, Đức, Italia, Bỉ, Hà Lan, Luxembourg."
+            },
+            {
+                id: 4,
+                question: "Trong thị trường chung châu Âu được tự do lưu thông về",
+                options: [
+                    "con người, hàng hóa, cư trú, dịch vụ",
+                    "dịch vụ, hàng hóa, tiền vốn, con người",
+                    "dịch vụ, tiền vốn, chọn nơi làm việc",
+                    "tiền vốn, con người, dịch vụ, cư trú"
+                ],
+                correctAnswer: 1,
+                explanation: "4 tự do cơ bản: hàng hóa, dịch vụ, con người, tiền vốn."
+            },
+            {
+                id: 5,
+                question: "Cơ quan nào của EU kiểm tra các quyết định của các Ủy ban Liên minh Châu Âu?",
+                options: [
+                    "Hội đồng bộ trưởng châu Âu",
+                    "Ủy ban châu Âu",
+                    "Nghị viện châu Âu",
+                    "Hội đồng châu Âu"
+                ],
+                correctAnswer: 2,
+                explanation: "Nghị viện châu Âu có chức năng giám sát và kiểm tra."
+            },
+            {
+                id: 6,
+                question: "Việc di chuyển tự do giữa các nước thành viên được thông qua bởi Hiệp ước",
+                options: ["Sen-gen", "Pa-ri", "Ma-xtrích", "Li-xbon"],
+                correctAnswer: 0,
+                explanation: "Hiệp ước Schengen cho phép tự do đi lại giữa các nước thành viên."
+            },
+            {
+                id: 7,
+                question: "Mục tiêu chủ yếu của Liên minh châu Âu (EU) là",
+                options: [
+                    "xây dựng EU thành khu vực tự do và liên kết chặt chẽ",
+                    "ngăn chặn nguy cơ xung đột giữa các dân tộc, tôn giáo",
+                    "cùng nhau hạn chế các dòng nhập cư trái phép xảy ra",
+                    "bảo vệ an ninh, phòng chống nguy cơ biến đổi khí hậu"
+                ],
+                correctAnswer: 0,
+                explanation: "Mục tiêu chính của EU là tạo ra khu vực tự do, hòa bình và thịnh vượng."
+            },
+            {
+                id: 8,
+                question: "Cơ quan có nhiệm vụ lập pháp ở Liên minh châu Âu (EU) là",
+                options: [
+                    "Hội đồng bộ trưởng EU",
+                    "Ủy ban châu Âu",
+                    "Nghị viện châu Âu",
+                    "Hội đồng châu Âu"
+                ],
+                correctAnswer: 2,
+                explanation: "Nghị viện châu Âu cùng với Hội đồng EU thực hiện quyền lập pháp."
+            },
+            {
+                id: 9,
+                question: "Việc sử dụng chung đồng ơ-rô trong Liên minh châu Âu (EU) không mang lại lợi ích trực tiếp nào sau đây?",
+                options: [
+                    "Bảo vệ nền kinh tế",
+                    "Tránh sự phụ thuộc",
+                    "Thuận tiện cho sản xuất",
+                    "Xóa được sự chênh lệch"
+                ],
+                correctAnswer: 3,
+                explanation: "Đồng ơ-rô không xóa được hoàn toàn sự chênh lệch kinh tế giữa các nước."
+            },
+            {
+                id: 10,
+                question: "Cơ quan có vai trò tư vấn ở EU là",
+                options: [
+                    "Hội đồng bộ trưởng châu Âu",
+                    "Ủy ban châu Âu",
+                    "Nghị viện châu Âu",
+                    "Hội đồng châu Âu"
+                ],
+                correctAnswer: 0,
+                explanation: "Hội đồng bộ trưởng đóng vai trò tư vấn và phối hợp."
+            },
+            {
+                id: 11,
+                question: "Phát biểu nào sau đây không đúng với Liên minh châu Âu (EU)?",
+                options: [
+                    "Là một trung tâm kinh tế lớn trên thế giới",
+                    "Là tổ chức thương mại hàng đầu thế giới",
+                    "Là liên kết có sự phát triển đồng đều giữa các nước",
+                    "Là liên kết khu vực có nhiều quốc gia nhất thế giới"
+                ],
+                correctAnswer: 2,
+                explanation: "EU vẫn tồn tại sự chênh lệch phát triển giữa các nước thành viên."
+            },
+            {
+                id: 12,
+                question: "Phát biểu nào sau đây không đúng với thương mại của Liên minh châu Âu (EU)?",
+                options: [
+                    "Kinh tế các nước phụ thuộc nhiều vào xuất, nhập khẩu",
+                    "EU là bạn hàng lớn của một số nước đang phát triển",
+                    "Hạn chế thực hiện hoạt động tự do buôn bán thế giới",
+                    "Các nước đã bỏ hàng rào thuế quan buôn bán với nhau"
+                ],
+                correctAnswer: 2,
+                explanation: "EU ủng hộ tự do thương mại, không hạn chế buôn bán với thế giới."
+            },
+            {
+                id: 13,
+                question: "Phát biểu nào sau đây không phải là mục tiêu của EU?",
+                options: [
+                    "Thúc đẩy tự do lưu thông giữa các nước thành viên",
+                    "Xây dựng liên minh quân sự để bảo vệ các nước thành viên",
+                    "Thiết lập một thị trường nội khối và liên minh kinh tế, tiền tệ",
+                    "Tăng cường hợp tác, liên kết giữa các nước thành viên về mọi mặt"
+                ],
+                correctAnswer: 1,
+                explanation: "EU không phải là liên minh quân sự, mục tiêu chính là kinh tế-chính trị."
+            },
+            {
+                id: 14,
+                question: "Ý nào sau đây không đúng khi nói về ngành thương mại của EU?",
+                options: [
+                    "Thương mại nội khối diễn ra mạnh",
+                    "Hoạt động thương mại dẫn đầu thế giới",
+                    "Cán cân thương mại chủ yếu là nhập siêu",
+                    "Cán cân thương mại chủ yếu là xuất siêu"
+                ],
+                correctAnswer: 2,
+                explanation: "EU có cán cân thương mại thường xuyên xuất siêu."
+            },
+            {
+                id: 15,
+                question: "Ở Liên minh châu Âu (EU), doanh nghiệp A của Hà Lan có thể tiếp cận nguồn vốn, thông tin, bán sản phẩm, tuyển nhân viên ở Áo như một doanh nghiệp của Áo là biểu hiện của",
+                options: [
+                    "tự do di chuyển",
+                    "tự do lưu thông tiền vốn",
+                    "tự do lưu thông dịch vụ",
+                    "tự do lưu thông hàng hóa"
+                ],
+                correctAnswer: 2,
+                explanation: "Đây là biểu hiện của tự do lưu thông dịch vụ trong EU."
+            },
+            {
+                id: 16,
+                question: "Thực hiện quyền bổ nhiệm Ngân hàng Trung ương của Liên minh châu Âu (EU) là",
+                options: [
+                    "công dân các quốc gia",
+                    "chính quyền các quốc gia",
+                    "Nghị viện châu Âu",
+                    "Hội đồng bộ trưởng EU"
+                ],
+                correctAnswer: 2,
+                explanation: "Nghị viện châu Âu phê chuẩn việc bổ nhiệm Thống đốc Ngân hàng Trung ương châu Âu."
+            },
+            {
+                id: 17,
+                question: "Phát biểu nào sau đây không đúng về mục tiêu của Liên minh châu Âu (EU)?",
+                options: [
+                    "Thúc đẩy sự tự do lưu thông",
+                    "Tăng cường hợp tác, liên kết",
+                    "Duy trì nền hòa bình, an ninh",
+                    "Xây dựng liên minh quân sự"
+                ],
+                correctAnswer: 3,
+                explanation: "EU không phải là liên minh quân sự, mặc dù có hợp tác về an ninh."
+            },
+            {
+                id: 18,
+                question: "Có bao nhiêu phát biểu sau đây đúng về Liên minh châu Âu (EU)? 1) Tạo ra thị trường chung lưu thông nhiều mặt. 2) Sử dụng cùng một đồng tiền chung (ơ-rô). 3) Là một trung tâm kinh tế hàng đầu thế giới. 4) Trình độ phát triển giữa các nước đồng đều.",
+                options: ["1", "2", "3", "4"],
+                correctAnswer: 1,
+                explanation: "Chỉ có 2 phát biểu đúng: 1 và 3. Không phải tất cả nước EU dùng ơ-rô và trình độ phát triển không đồng đều."
+            },
+            {
+                id: 19,
+                question: "Theo bảng số liệu về số dân và GDP của EU, Hoa Kỳ và Nhật Bản năm 2021, biểu đồ nào sau đây thích hợp nhất?",
+                options: ["Đường", "Tròn", "Miền", "Kết hợp"],
+                correctAnswer: 3,
+                explanation: "Biểu đồ kết hợp (cột cho số dân, đường cho GDP) thích hợp nhất để so sánh hai chỉ số khác nhau."
+            },
+            {
+                id: 20,
+                question: "Theo bảng số liệu về trị giá xuất khẩu hàng hóa và dịch vụ, biểu đồ nào sau đây là thích hợp nhất?",
+                options: ["Đường", "Cột", "Miền", "Tròn"],
+                correctAnswer: 1,
+                explanation: "Biểu đồ cột thích hợp để so sánh trị giá giữa các quốc gia, khu vực."
+            },
+            {
+                id: 21,
+                question: "Đông Nam Á nằm ở vị trí cầu nối giữa các lục địa nào sau đây?",
+                options: [
+                    "Á - Âu và Phi",
+                    "Á - Âu và Ô-xtrây-li-a",
+                    "Á - Âu và Nam Mĩ",
+                    "Á - Âu và Bắc Mĩ"
+                ],
+                correctAnswer: 1,
+                explanation: "Đông Nam Á nằm giữa châu Á và châu Úc."
+            },
+            {
+                id: 22,
+                question: "Khu vực Đông Nam Á nằm ở",
+                options: [
+                    "phía đông nam châu Á",
+                    "giáp với Đại Tây Dương",
+                    "giáp lục địa Ô-xtrây-li-a",
+                    "phía bắc nước Nhật Bản"
+                ],
+                correctAnswer: 0,
+                explanation: "Đông Nam Á nằm ở phía đông nam của châu Á."
+            },
+            {
+                id: 23,
+                question: "Về tự nhiên, Đông Nam Á gồm hai bộ phận là",
+                options: [
+                    "lục địa và hải đảo",
+                    "đảo và quần đảo",
+                    "lục địa và biển",
+                    "biển và các đảo"
+                ],
+                correctAnswer: 0,
+                explanation: "Đông Nam Á gồm 2 bộ phận: Đông Nam Á lục địa và Đông Nam Á hải đảo."
+            },
+            {
+                id: 24,
+                question: "Do nằm trong khu vực hoạt động nhiều của áp thấp nhiệt đới nên ở Đông Nam Á thường xảy ra",
+                options: ["bão", "động đất", "núi lửa", "sóng thần"],
+                correctAnswer: 0,
+                explanation: "Khu vực Đông Nam Á chịu ảnh hưởng của nhiều cơn bão nhiệt đới."
+            },
+            {
+                id: 25,
+                question: "Nguồn tài nguyên khoáng sản quan trọng ở vùng thềm lục địa nhiều nước Đông Nam Á là",
+                options: ["dầu khí", "bôxit", "than đá", "quặng sắt"],
+                correctAnswer: 0,
+                explanation: "Dầu khí là tài nguyên quan trọng ở thềm lục địa Đông Nam Á."
+            },
+            {
+                id: 26,
+                question: "Đông Nam Á có",
+                options: [
+                    "số dân đông, mật độ dân số cao",
+                    "mật độ dân số cao, nhập cư đông",
+                    "nhập cư ít, cơ cấu dân số già",
+                    "xuất cư nhiều, tuổi thọ rất thấp"
+                ],
+                correctAnswer: 0,
+                explanation: "Đông Nam Á có dân số đông, mật độ dân số cao."
+            },
+            {
+                id: 27,
+                question: "Theo nguồn gốc hình thành, những đồng bằng lớn của khu vực Đông Nam Á lục địa bao gồm",
+                options: [
+                    "đồng bằng châu thổ và đồng bằng núi lửa",
+                    "đồng bằng ven biển và bán bình nguyên",
+                    "đồng bằng ven biển và đồng bằng núi lửa",
+                    "đồng bằng châu thổ và đồng bằng ven biển"
+                ],
+                correctAnswer: 3,
+                explanation: "Các đồng bằng lớn chủ yếu là đồng bằng châu thổ và ven biển."
+            },
+            {
+                id: 28,
+                question: "Các nước ở Đông Nam Á xuất khẩu gạo nhiều nhất là",
+                options: [
+                    "Việt Nam, In-đô-nê-xi-a",
+                    "In-đô-nê-xi-a, Thái Lan",
+                    "Thái Lan, Việt Nam",
+                    "Việt Nam, Cam-pu-chia"
+                ],
+                correctAnswer: 2,
+                explanation: "Thái Lan và Việt Nam là hai nước xuất khẩu gạo lớn nhất Đông Nam Á."
+            },
+            {
+                id: 29,
+                question: "Khu vực Đông Nam Á có hai nhóm đất chính là",
+                options: [
+                    "đất feralit và đất nâu, xám",
+                    "đất feralit và đất phù sa",
+                    "đất phù sa và đất xám hoang mạc",
+                    "đất nâu, xám và đất pốt dôn"
+                ],
+                correctAnswer: 1,
+                explanation: "Hai nhóm đất chính: đất feralit trên đồi núi và đất phù sa trên đồng bằng."
+            },
+            {
+                id: 30,
+                question: "Ngành công nghiệp nào không phải là thế mạnh của khu vực Đông Nam Á?",
+                options: [
+                    "Điện tử - tin học",
+                    "Chế biến thực phẩm",
+                    "Khai thác khoáng sản",
+                    "Hàng không – vũ trụ"
+                ],
+                correctAnswer: 3,
+                explanation: "Hàng không - vũ trụ không phải là thế mạnh của Đông Nam Á."
+            },
+            {
+                id: 31,
+                question: "Cơ cấu kinh tế ở các nước Đông Nam Á hiện nay có sự chuyển dịch rõ rệt theo hướng",
+                options: [
+                    "công nghiệp - xây dựng tăng; nông, lâm, ngư nghiệp giảm, dịch vụ giảm",
+                    "nông, lâm, ngư nghiệp tăng; công nghiệp - xây dựng giảm, dịch vụ tăng",
+                    "công nghiệp - xây dựng tăng; nông, lâm, ngư nghiệp giảm; dịch vụ biến động",
+                    "nông, lâm, ngư nghiệp tăng; công nghiệp - xây dựng tăng; dịch vụ biến động"
+                ],
+                correctAnswer: 2,
+                explanation: "Xu hướng chuyển dịch: công nghiệp tăng, nông nghiệp giảm, dịch vụ tăng nhưng có biến động."
+            },
+            {
+                id: 32,
+                question: "Nguyên nhân chính làm cho ngành khai thác hải sản ở các nước Đông Nam Á chưa phát huy được lợi thế là",
+                options: [
+                    "phương tiện khai thác thô sơ, chậm đổi mới",
+                    "thời tiết diễn biến thất thường, nhiều thiên tai",
+                    "chưa chú trọng phát triển ngành kinh tế biển",
+                    "môi trường biển đang bị ô nhiễm nghiêm trọng"
+                ],
+                correctAnswer: 0,
+                explanation: "Phương tiện khai thác thô sơ, lạc hậu là nguyên nhân chính."
+            },
+            {
+                id: 33,
+                question: "Điều kiện thuận lợi để phát triển nuôi trồng thủy sản nước ngọt ở nhiều nước Đông Nam Á là có nhiều",
+                options: [
+                    "sông, hồ; bãi triều, đầm phá, vũng, vịnh",
+                    "sông, hồ, diện tích mặt nước ruộng sâu",
+                    "sông, hồ, kênh rạch, bãi triều, vũng, vịnh",
+                    "sông, hồ, kênh rạch, bãi triều, đầm phá"
+                ],
+                correctAnswer: 3,
+                explanation: "Hệ thống sông ngòi, kênh rạch dày đặc tạo điều kiện thuận lợi."
+            },
+            {
+                id: 34,
+                question: "Việc làm là một vấn đề gay gắt ở nhiều nước Đông Nam Á do nguyên nhân chủ yếu nào sau đây?",
+                options: [
+                    "Quy mô dân số lớn, kinh tế chưa thật phát triển",
+                    "Kinh tế chậm phát triển, gia tăng tự nhiên còn cao",
+                    "Gia tăng dân số cao, giáo dục đào tạo còn hạn chế",
+                    "Giáo dục đào tạo còn hạn chế, người lao động nhiều"
+                ],
+                correctAnswer: 0,
+                explanation: "Dân số đông trong khi kinh tế chưa phát triển mạnh là nguyên nhân chính."
+            },
+            {
+                id: 35,
+                question: "Dịch vụ là ngành được các nước Đông Nam Á ưu tiên phát triển nhằm mục đích",
+                options: [
+                    "khai thác tiềm năng du lịch",
+                    "khai thác lợi thế về vị trí địa lí",
+                    "tạo cơ sở hạ tầng, thu hút đầu tư",
+                    "thúc đẩy các ngành kinh tế khác"
+                ],
+                correctAnswer: 3,
+                explanation: "Dịch vụ phát triển sẽ thúc đẩy các ngành kinh tế khác phát triển."
+            },
+            {
+                id: 36,
+                question: "Sức cạnh tranh của các ngành công nghiệp chế biến và lắp ráp của các nước Đông Nam Á là do",
+                options: [
+                    "trình độ khoa học kĩ thuật ngày càng cao",
+                    "sự suy giảm của các cường quốc khác",
+                    "nguồn nguyên liệu dồi dào, chất lượng cao",
+                    "nguồn lao động dồi dào, giá lao động thấp"
+                ],
+                correctAnswer: 3,
+                explanation: "Lao động dồi dào và giá rẻ là lợi thế cạnh tranh chính."
+            },
+            {
+                id: 37,
+                question: "Phong tục, tập quán, sinh hoạt văn hóa của người dân Đông Nam Á có nhiều nét tương đồng là điều kiện thuận lợi để",
+                options: [
+                    "ổn định chính trị",
+                    "phát triển du lịch",
+                    "hội nhập quốc tế rộng",
+                    "hợp tác cùng phát triển"
+                ],
+                correctAnswer: 3,
+                explanation: "Văn hóa tương đồng tạo điều kiện thuận lợi cho hợp tác phát triển."
+            },
+            {
+                id: 38,
+                question: "Theo bảng số liệu về giá trị xuất nhập khẩu của Mi-an-ma, cho biết Mi-an-ma nhập siêu lớn nhất vào năm nào?",
+                options: ["Năm 2015", "Năm 2018", "Năm 2019", "Năm 2020"],
+                correctAnswer: 0,
+                explanation: "Năm 2015 Mi-an-ma nhập siêu lớn nhất (chênh lệch lớn nhất giữa nhập và xuất)."
+            },
+            {
+                id: 39,
+                question: "Cho bảng số liệu về diện tích và dân số của một số quốc gia Đông Nam Á năm 2020, nước nào có diện tích lớn nhất?",
+                options: [
+                    "In-đô-nê-xi-a",
+                    "Cam-pu-chia",
+                    "Ma-lai-xi-a",
+                    "Phi-lip-pin"
+                ],
+                correctAnswer: 0,
+                explanation: "In-đô-nê-xi-a có diện tích lớn nhất trong các nước Đông Nam Á."
+            },
+            {
+                id: 40,
+                question: "Cây ăn quả nhiệt đới được phát triển ở nhiều nơi của Đông Nam Á do nguyên nhân chủ yếu nào sau đây?",
+                options: [
+                    "Đất feralit rộng, nhiều loại màu mỡ; khí hậu nhiệt đới và cận xích đạo",
+                    "Đất phù sa diện tích rộng, màu mỡ; khí hậu nhiệt đới và cận xích đạo",
+                    "Đất đai đa dạng, nhiều loại màu mỡ; khí hậu cận xích đạo và nhiệt đới",
+                    "Đất đai có nhiều loại, diện tích rộng; khí hậu cận nhiệt đới và ôn đới"
+                ],
+                correctAnswer: 0,
+                explanation: "Đất feralit màu mỡ và khí hậu nhiệt đới ẩm thuận lợi cho cây ăn quả."
+            },
+            {
+                id: 41,
+                question: "Lượng điện tiêu dùng bình quân theo đầu người ở các nước Đông Nam Á hiện nay còn thấp là biểu hiện của",
+                options: [
+                    "chất lượng cuộc sống người dân chưa cao",
+                    "công nghiệp năng lượng chậm phát triển",
+                    "tỉ trọng dân cư nông thôn lớn hơn thành thị",
+                    "ngành công nghiệp phát triển còn hạn chế"
+                ],
+                correctAnswer: 0,
+                explanation: "Tiêu thụ điện thấp phản ánh mức sống và trình độ phát triển chưa cao."
+            },
+            {
+                id: 42,
+                question: "Cho biểu đồ về tổng sản phẩm trong nước theo giá thực tế phân theo khu vực kinh tế của Việt Nam, biểu đồ thể hiện nội dung nào sau đây?",
+                options: [
+                    "Quy mô tổng sản phẩm trong nước",
+                    "Sự thay đổi cơ cấu tổng sản phẩm trong nước",
+                    "Quy mô và cơ cấu tổng sản phẩm trong nước",
+                    "Tốc độ tăng trưởng tổng sản phẩm trong nước"
+                ],
+                correctAnswer: 1,
+                explanation: "Biểu đồ tròn thể hiện sự thay đổi cơ cấu qua các năm."
+            },
+            {
+                id: 43,
+                question: "Khu vực Tây Nam Á có diện tích khoảng",
+                options: [
+                    "7 triệu km²",
+                    "6 triệu km²",
+                    "9 triệu km²",
+                    "8 triệu km²"
+                ],
+                correctAnswer: 0,
+                explanation: "Tây Nam Á có diện tích khoảng 7 triệu km²."
+            },
+            {
+                id: 44,
+                question: "Kênh Xuy-ê nối liền",
+                options: [
+                    "Địa Trung Hải với Thái Bình Dương",
+                    "Biển Đỏ với Địa Trung Hải",
+                    "Biển Đen với Ấn Độ Dương",
+                    "Địa Trung Hải với biển Đông"
+                ],
+                correctAnswer: 1,
+                explanation: "Kênh Suez nối Biển Đỏ với Địa Trung Hải."
+            },
+            {
+                id: 45,
+                question: "Địa hình của khu vực Tây Nam Á chủ yếu là",
+                options: [
+                    "núi, sơn nguyên và đồng bằng",
+                    "cao nguyên, đồi thấp, đồng bằng",
+                    "đồi thấp, sơn nguyên, đầm lầy",
+                    "sơn nguyên, núi, hoang mạc"
+                ],
+                correctAnswer: 3,
+                explanation: "Địa hình chủ yếu là sơn nguyên, núi và hoang mạc."
+            },
+            {
+                id: 46,
+                question: "Loại khoáng sản có trữ lượng lớn và mang về nguồn thu cao ở Tây Nam Á",
+                options: [
+                    "quặng sắt và crôm",
+                    "dầu mỏ và khí đốt",
+                    "atimoan và đồng",
+                    "apatit và than đá"
+                ],
+                correctAnswer: 1,
+                explanation: "Tây Nam Á giàu dầu mỏ và khí đốt nhất thế giới."
+            },
+            {
+                id: 47,
+                question: "Khí hậu Tây Nam Á chủ yếu mang tính chất",
+                options: ["nóng ẩm", "nóng khô", "lạnh khô", "lạnh ẩm"],
+                correctAnswer: 1,
+                explanation: "Khí hậu nhiệt đới khô và cận nhiệt đới khô phổ biến."
+            },
+            {
+                id: 48,
+                question: "Tây Nam Á là khu vực có",
+                options: [
+                    "tỉ lệ dân thành thị cao",
+                    "mật độ dân số rất cao",
+                    "rất ít lao động nước ngoài",
+                    "quy mô dân số giả rất lớn"
+                ],
+                correctAnswer: 0,
+                explanation: "Tây Nam Á có tỉ lệ đô thị hóa cao do các đô thị phát triển mạnh."
+            },
+            {
+                id: 49,
+                question: "Tây Nam Á là khu vực có",
+                options: [
+                    "tốc độ tăng dân số rất nhỏ",
+                    "gia tăng tự nhiên rất cao",
+                    "dân số trẻ, lao động dồi dào",
+                    "tỉ lệ dân thành thị thấp"
+                ],
+                correctAnswer: 1,
+                explanation: "Tây Nam Á có tỉ lệ gia tăng tự nhiên cao."
+            },
+            {
+                id: 50,
+                question: "Đặc điểm nổi bật về tự nhiên khu vực Tây Nam Á là",
+                options: [
+                    "khí hậu nhiệt đới, đất đai màu mỡ và nguồn nước dồi dào",
+                    "có khí hậu khô nóng, nhiều núi, cao nguyên và hoang mạc",
+                    "khí hậu thuận lợi cho sản xuất nông nghiệp, nhất là trồng trọt",
+                    "phần lớn khu vực có khí hậu ôn đới lục địa, nhiều thảo nguyên"
+                ],
+                correctAnswer: 1,
+                explanation: "Khí hậu khô hạn, địa hình núi và hoang mạc là đặc điểm nổi bật."
+            },
+            {
+                id: 51,
+                question: "Kinh tế khu vực Tây Nam Á có đặc điểm nào sau đây?",
+                options: [
+                    "Tốc độ GDP tăng nhanh và tăng liên tục",
+                    "Quy mô GDP giữa các quốc gia có sự khác biệt lớn",
+                    "Quy mô GDP liên tục tăng trong giai đoạn 2000 – 2020",
+                    "Trong cơ cấu GDP, tỉ trọng ngành nông, lâm, thủy sản tăng"
+                ],
+                correctAnswer: 1,
+                explanation: "Có sự chênh lệch lớn giữa các nước giàu dầu mỏ và các nước nghèo."
+            },
+            {
+                id: 52,
+                question: "Tôn giáo nào sau đây được coi là quốc giáo ở nhiều nước Tây Nam Á?",
+                options: [
+                    "Do Thái giáo",
+                    "Thiên chúa giáo",
+                    "Phật giáo",
+                    "Hồi giáo"
+                ],
+                correctAnswer: 3,
+                explanation: "Hồi giáo là tôn giáo chủ yếu và được coi là quốc giáo ở nhiều nước."
+            },
+            {
+                id: 53,
+                question: "Hoạt động ngoại thương nổi bật nhất khu vực Tây Nam Á là",
+                options: [
+                    "xuất khẩu các loại nông sản nhiệt đới",
+                    "nhập khẩu các mặt hàng tiêu dùng cao cấp",
+                    "nhập khẩu các sản phẩm dầu thô và khí tự nhiên",
+                    "xuất khẩu các sản phẩm dầu thô và khí tự nhiên"
+                ],
+                correctAnswer: 3,
+                explanation: "Xuất khẩu dầu mỏ và khí đốt chiếm tỉ trọng lớn trong ngoại thương."
+            }
+        ];
+
+        // ==============================
+        // BIẾN TOÀN CỤC
+        // ==============================
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let totalAnswered = 0;
+        let isAnswering = false;
+
+        // ==============================
+        // HÀM XÁO TRỘN NGẪU NHIÊN
+        // ==============================
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function shuffleQuestions() {
+            // Xáo trộn thứ tự câu hỏi
+            const shuffledQuestions = shuffleArray(allQuestions);
+            
+            // Xáo trộn đáp án cho từng câu hỏi
+            questions = shuffledQuestions.map(q => {
+                const options = [...q.options];
+                const correctAnswer = q.correctAnswer;
+                const correctOption = options[correctAnswer];
+                
+                // Xáo trộn đáp án
+                const shuffledOptions = shuffleArray(options);
+                
+                // Tìm vị trí mới của đáp án đúng
+                const newCorrectAnswer = shuffledOptions.indexOf(correctOption);
+                
+                return {
+                    ...q,
+                    options: shuffledOptions,
+                    correctAnswer: newCorrectAnswer,
+                    userAnswer: null,
+                    isAnswered: false,
+                    isCorrect: null
+                };
+            });
+        }
+
+        // ==============================
+        // KHỞI TẠO BÀI TRẮC NGHIỆM
+        // ==============================
+        function initQuiz() {
+            shuffleQuestions();
+            currentQuestionIndex = 0;
+            score = 0;
+            totalAnswered = 0;
+            isAnswering = false;
+            
+            displayQuestion(currentQuestionIndex);
+            updateUI();
+            
+            document.getElementById('prev-btn').addEventListener('click', previousQuestion);
+            document.getElementById('next-btn').addEventListener('click', nextQuestion);
+            document.getElementById('submit-btn').addEventListener('click', submitQuiz);
+            document.getElementById('restart-btn').addEventListener('click', restartQuiz);
+            
+            document.getElementById('total-questions').textContent = questions.length;
+        }
+
+        // ==============================
+        // HIỂN THỊ CÂU HỎI
+        // ==============================
+        function displayQuestion(index) {
+            if (index < 0 || index >= questions.length) return;
+            
+            const question = questions[index];
+            const questionBox = document.getElementById('question-box');
+            
+            let optionsHTML = '';
+            const optionLetters = ['A', 'B', 'C', 'D'];
+            
+            question.options.forEach((option, i) => {
+                let optionClass = 'option';
+                let resultIndicator = '';
+                
+                if (question.userAnswer !== null) {
+                    if (question.userAnswer === i) {
+                        optionClass += ' selected';
+                        if (i === question.correctAnswer) {
+                            optionClass += ' correct';
+                            resultIndicator = '✓ ĐÚNG';
+                        } else {
+                            optionClass += ' incorrect';
+                            resultIndicator = '✗ SAI';
+                        }
+                    } else if (i === question.correctAnswer) {
+                        optionClass += ' correct';
+                    }
+                }
+                
+                optionsHTML += `
+                    <div class="${optionClass}" data-index="${i}">
+                        <div class="option-label">
+                            <div class="option-letter">${optionLetters[i]}</div>
+                            <div class="option-text">${option}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            questionBox.innerHTML = `
+                <div class="question-header">
+                    <div class="question-number">${index + 1}</div>
+                    <div class="question-text">${question.question}</div>
+                </div>
+                <div class="options-container">
+                    ${optionsHTML}
+                </div>
+            `;
+            
+            // Thêm sự kiện click cho các lựa chọn (chỉ khi chưa trả lời)
+            if (!question.isAnswered && !isAnswering) {
+                const optionElements = document.querySelectorAll('.option');
+                optionElements.forEach(option => {
+                    option.addEventListener('click', function() {
+                        if (!isAnswering) {
+                            selectOption(this);
+                        }
+                    });
+                });
+            }
+            
+            updateUI();
+        }
+
+        // ==============================
+        // CHỌN ĐÁP ÁN
+        // ==============================
+        function selectOption(optionElement) {
+            if (isAnswering) return;
+            
+            isAnswering = true;
+            const question = questions[currentQuestionIndex];
+            const selectedIndex = parseInt(optionElement.getAttribute('data-index'));
+            
+            // Lưu câu trả lời
+            question.userAnswer = selectedIndex;
+            question.isAnswered = true;
+            question.isCorrect = (selectedIndex === question.correctAnswer);
+            
+            // Cập nhật điểm
+            if (question.isCorrect) {
+                score++;
+                // Hiển thị feedback đúng
+                showFeedback(question, true);
+                
+                // Chuyển sang câu tiếp theo sau 1 giây nếu đúng
+                setTimeout(() => {
+                    if (currentQuestionIndex < questions.length - 1) {
+                        currentQuestionIndex++;
+                        isAnswering = false;
+                        displayQuestion(currentQuestionIndex);
+                        document.getElementById('feedback').style.display = 'none';
+                    } else {
+                        isAnswering = false;
+                        updateUI();
+                    }
+                }, 1000);
+            } else {
+                // Hiển thị feedback sai
+                showFeedback(question, false);
+                isAnswering = false;
+            }
+            
+            totalAnswered++;
+            updateUI();
+        }
+
+        // ==============================
+        // HIỂN THỊ FEEDBACK
+        // ==============================
+        function showFeedback(question, isCorrect) {
+            const feedbackDiv = document.getElementById('feedback');
+            const feedbackClass = isCorrect ? 'correct' : 'incorrect';
+            const feedbackIcon = isCorrect ? '✅' : '❌';
+            const feedbackText = isCorrect 
+                ? `Chính xác! ${question.explanation}` 
+                : `Sai rồi! ${question.explanation}`;
+            
+            feedbackDiv.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 24px;">${feedbackIcon}</span>
+                    <div>${feedbackText}</div>
+                </div>
+                ${!isCorrect ? '<div style="margin-top: 10px; font-size: 14px; color: #666;">Bạn có thể chọn đáp án khác để tiếp tục.</div>' : ''}
+            `;
+            feedbackDiv.className = `feedback ${feedbackClass}`;
+            feedbackDiv.style.display = 'block';
+        }
+
+        // ==============================
+        // CHUYỂN CÂU
+        // ==============================
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion(currentQuestionIndex);
+                document.getElementById('feedback').style.display = 'none';
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion(currentQuestionIndex);
+                document.getElementById('feedback').style.display = 'none';
+            }
+        }
+
+        // ==============================
+        // CẬP NHẬT UI
+        // ==============================
+        function updateUI() {
+            document.getElementById('current-question').textContent = currentQuestionIndex + 1;
+            document.getElementById('score').textContent = score;
+            document.getElementById('answered-count').textContent = totalAnswered;
+            
+            document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
+            
+            const nextBtn = document.getElementById('next-btn');
+            const submitBtn = document.getElementById('submit-btn');
+            
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'block';
+            } else {
+                nextBtn.style.display = 'block';
+                submitBtn.style.display = 'none';
+            }
+            
+            const allAnswered = questions.every(q => q.isAnswered);
+            submitBtn.disabled = !allAnswered;
+        }
+
+        // ==============================
+        // NỘP BÀI
+        // ==============================
+        function submitQuiz() {
+            document.querySelector('.question-container').style.display = 'none';
+            document.querySelector('.controls').style.display = 'none';
+            document.querySelector('.quiz-info').style.display = 'none';
+            
+            const resultsSummary = document.getElementById('results-summary');
+            const finalScore = document.getElementById('final-score');
+            const resultMessage = document.getElementById('result-message');
+            
+            finalScore.textContent = `${score}/${questions.length}`;
+            
+            const percentage = (score / questions.length) * 100;
+            let message = '';
+            
+            if (percentage >= 90) {
+                message = 'Xuất sắc! Bạn thực sự là chuyên gia về địa lý và kinh tế.';
+            } else if (percentage >= 80) {
+                message = 'Rất tốt! Kiến thức của bạn rất vững chắc.';
+            } else if (percentage >= 70) {
+                message = 'Tốt! Bạn nắm khá vững kiến thức cơ bản.';
+            } else if (percentage >= 60) {
+                message = 'Khá! Hãy ôn tập thêm để cải thiện kết quả.';
+            } else if (percentage >= 50) {
+                message = 'Đạt yêu cầu! Cần ôn tập thêm kiến thức.';
+            } else {
+                message = 'Cần cố gắng hơn! Hãy học lại và thử lại lần nữa.';
+            }
+            
+            resultMessage.textContent = message;
+            resultsSummary.style.display = 'block';
+        }
+
+        // ==============================
+        // LÀM LẠI
+        // ==============================
+        function restartQuiz() {
+            shuffleQuestions();
+            currentQuestionIndex = 0;
+            score = 0;
+            totalAnswered = 0;
+            isAnswering = false;
+            
+            document.querySelector('.question-container').style.display = 'block';
+            document.querySelector('.controls').style.display = 'flex';
+            document.querySelector('.quiz-info').style.display = 'flex';
+            document.getElementById('results-summary').style.display = 'none';
+            document.getElementById('feedback').style.display = 'none';
+            
+            displayQuestion(currentQuestionIndex);
+        }
+
+        // ==============================
+        // KHỞI TẠO
+        // ==============================
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
